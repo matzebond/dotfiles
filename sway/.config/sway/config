@@ -11,7 +11,7 @@ set $up k
 set $right l
 
 # Your preferred terminal emulator
-set $term termite
+set $term kitty
 
 # Your preferred application launcher
 # Note: it's recommended that you pass the final command to sway
@@ -27,9 +27,10 @@ set $lock exec ~/scripts/lockscreen.sh
 #
 # Example configuration:
 set $laptop eDP-1
+set $usbc eDP-2
 set $hdmi HDMI-A-1
 
-output $laptop resolution 1920x1080 position 0,0
+output $laptop resolution 1920x1200 position 0,0
 output $hdmi resolution 1920x1080 position 1920,0
 
 # You can get the names of your outputs by running: swaymsg -t get_outputs
@@ -61,6 +62,12 @@ input type:tablet_pad {
     tool_mode * absolute
     map_to_output $laptop
 }
+
+input "4176:1031:Yubico_YubiKey_OTP+FIDO+CCID" {
+    xkb_variant "basic"
+    xkb_layout "us"
+}
+
 #
 # You can get the names of your inputs by running: swaymsg -t get_inputs
 # Read `man 5 sway-input` for more information about this section.
@@ -86,15 +93,7 @@ input type:tablet_pad {
 #
 # Basics:
 #
-    # reload the configuration file
-    bindsym $mod+Shift+s reload
-    # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
-    # bindsym $mod+Shift+r restart
-    # exit sway (logs you out of your Wayland session)
-    bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -b 'Yes, exit sway' 'swaymsg exit'
-
-    # TODO: i3-input replacement
-    # bindsym $mod+i exec "i3-input -F '%s'"
+    bindsym $mod+x exec ~/scripts/sway_M-x.sh
 
     # start a terminal
     bindsym $mod+Return exec $term
@@ -106,31 +105,43 @@ input type:tablet_pad {
     bindsym $mod+Escape $lock
 
     # start your launcher
-    bindsym $mod+y exec wofi --show=run # programs in path
-    bindsym $mod+d exec wofi --show=drun # applications
+    bindsym $mod+y exec rofi -show run # programs in path
+    bindsym $mod+d exec rofi -show drun # applications
     bindsym $mod+space exec ~/scripts/wofi_window_switcher.sh
-    # i3-dmenu-desktop --dmenu="rofi -dmenu run"
 
     # scripts
     bindsym $mod+p exec ~/scripts/screenshot_wayland.sh
     bindsym $mod+c exec ~/scripts/screenshot_wayland.sh "window"
     bindcode $mod+Shift+48 exec ~/scripts/rofi_xkb.sh
     bindsym $mod+Shift+d exec ~/scripts/monitor_layout_wayland.sh
+    bindsym $mod+b exec ~/scripts/rofi-bluetooth.sh
+    bindsym $mod+a exec ~/scripts/audio_profile.sh
 
-    # Drag floating windows by holding down $mod and left mouse button.
-    # Resize them with right mouse button + $mod.
-    # Despite the name, also works for non-floating windows.
-    # Change normal to inverse to use left mouse button for resizing and right
-    # mouse button for dragging.
-    floating_modifier $mod normal
+    set $config "[r]eload re[s]art way[b]ar [v]pn [e]xit"
+    mode $config {
+        bindsym r reload
+        bindsym s restart
+        bindsym b exec killall -SIGUSR2 waybar
+        bindsym e swaymsg exit
+        bindsym v exec $term ~/scripts/deepl-vpn DEEPL ; mode "default"
+
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym $mod+Shift+e mode "default"
+        bindsym $mod+Shift+r mode "default"
+    }
+    bindsym $mod+Shift+e mode $config
+    bindsym $mod+Shift+r mode $config
+
 #
 # Moving around:
 #
     # Move your focus around
-    bindsym $mod+$left focus left
-    bindsym $mod+$down focus down
-    bindsym $mod+$up focus up
-    bindsym $mod+$right focus right
+    bindsym $mod+$up exec ~/.local/bin/sway-call focus up "C-w $up"
+    bindsym $mod+$down exec ~/.local/bin/sway-call focus down "C-w $down"
+    bindsym $mod+$left exec ~/.local/bin/sway-call focus left "C-w $left"
+    bindsym $mod+$right exec ~/.local/bin/sway-call focus right "C-w $right"
+
     # or use $mod+[up|down|left|right]
     bindsym $mod+Left focus left
     bindsym $mod+Down focus down
@@ -147,6 +158,14 @@ input type:tablet_pad {
     bindsym $mod+Shift+Down move down
     bindsym $mod+Shift+Up move up
     bindsym $mod+Shift+Right move right
+
+    # Drag floating windows by holding down $mod and left mouse button.
+    # Resize them with right mouse button + $mod.
+    # Despite the name, also works for non-floating windows.
+    # Change normal to inverse to use left mouse button for resizing and right
+    # mouse button for dragging.
+    floating_modifier $mod normal
+
 #
 # Workspaces:
 #
@@ -204,12 +223,12 @@ input type:tablet_pad {
 #
     # default output for workspace
     workspace $WS1 output $laptop
-    workspace $WS2 output $laptop
-    workspace $WS3 output $laptop
+    workspace $WS2 output $usbc $hdmi $laptop
+    workspace $WS3 output $usbc $hdmi $laptop
     workspace $WS4 output $laptop
-    workspace $WS5 output $laptop
-    workspace $WS9 output $hdmi $laptop
-    workspace $WS10 output $hdmi $laptop
+    workspace $WS5 output $usbc $hdmi $laptop
+    workspace $WS7 output $usbc $hdmi $laptop
+
     # move containers to output
     bindsym $mod+Tab focus output right
     bindsym $mod+Shift+Tab move container to output right; focus output right
@@ -228,7 +247,6 @@ input type:tablet_pad {
     bindsym $mod+v splitv
 
     # Switch the current container between different layout styles
-    bindsym $mod+x layout toggle tabbed splith
     bindsym $mod+t layout toggle split
 
     # Make the current focus fullscreen
@@ -313,23 +331,6 @@ mode "resize" {
 }
 bindsym $mod+r mode "resize"
 
-#
-# Status Bar:
-#
-# Read `man 5 sway-bar` for more information about this section.
-# bar {
-#     position top
-
-#     # When the status_command prints a new line to stdout, swaybar updates.
-#     # The default just shows the current date and time.
-#     status_command while date +'%H:%M %Y-%m-%d'; do sleep 15; done
-
-#     colors {
-#         statusline #ffffff
-#         background #323232
-#         inactive_workspace #323232 #323232 #5c5c5c
-#     }
-# }
 
 # per application settings
 #
@@ -374,18 +375,21 @@ for_window [app_id="firefox"] inhibit_idle fullscreen
 
 # Start-up application:
 #
-exec --no-startup-id udiskie -A -s
+# exec --no-startup-id udiskie -A -s
 
 # toogle redshift color adjustment
-bindsym $mod+Ctrl+r exec pkill -USR1 redshift
+# bindsym $mod+Ctrl+r exec pkill -USR1 redshift
 
 #keepassXC autotype
 #bindsym $mod+q nop
 
 # start a few common applications in their workspaces
-exec i3-msg "workspace $WS1; exec $term"
-exec i3-msg 'workspace $WS2; exec emacsclient -c -n'
-exec i3-msg 'workspace $WS3; layout tabbed; exec "sleep 1 && firefox"; layout tabbed'
+# exec i3-msg "workspace $WS1; exec $term"
+# exec i3-msg 'workspace $WS2; exec emacsclient -c -n'
+# exec i3-msg 'workspace $WS3; layout tabbed; exec "sleep 1 && firefox"; layout tabbed'
+
+# exec xrdb -load ~/.Xresources
 
 include /etc/sway/config.d/*
+# exec systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP SWAYSOCK I3SOCK XCURSOR_SIZE XCURSOR_THEME
 exec "systemctl --user import-environment; systemctl --user start sway-session.target"
