@@ -247,7 +247,7 @@ input "4176:1031:Yubico_YubiKey_OTP+FIDO+CCID" {
     bindsym $mod+v splitv
 
     # Switch the current container between different layout styles
-    bindsym $mod+t layout toggle split
+    bindsym $mod+t layout toggle tabbed splith
 
     # Make the current focus fullscreen
     bindsym $mod+f fullscreen
@@ -286,9 +286,10 @@ input "4176:1031:Yubico_YubiKey_OTP+FIDO+CCID" {
 # Multimedia controles:
 #
     # Audio controls (volume up, volume down, toggle mute)
-    bindsym --locked XF86AudioRaiseVolume exec amixer -q set Master 5%+
-    bindsym --locked XF86AudioLowerVolume exec amixer -q set Master 5%-
-    bindsym --locked XF86AudioMute exec amixer -q set Master toggle
+    bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +5%
+    bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -5%
+    bindsym --locked XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle
+    bindsym --locked XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
     # bindsym XF86AudioMute exec pactl set-sink-mute 0 toggle && pkill -SIGRTMIN+10 i3blockeds
     # Media player key bindings (you need playerctl for this to work.)
     bindsym --locked XF86AudioPlay exec playerctl play-pause
