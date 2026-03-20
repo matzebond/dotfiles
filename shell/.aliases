@@ -10,7 +10,6 @@ alias cp='cp -i'
 alias rmf='rm -rf'
 alias rm='rm -i'
 alias df='df -h'
-alias mcd='mkdir $1 && cd $1'
 mkcd() { # md is already an alias
     mkdir $1 && cd $1
 }

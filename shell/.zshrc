@@ -12,6 +12,8 @@ fpath+=~/.zfunc
 # sensitive completion must be off. _ and - will be interchangeable.
 HYPHEN_INSENSITIVE="true"
 
+TRAPUSR1() { rehash }
+
 # Uncomment the following line to disable auto-setting terminal title.
 # DISABLE_AUTO_TITLE="true"
 
