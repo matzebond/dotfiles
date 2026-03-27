@@ -46,6 +46,12 @@ fi
 
 export CHROME_EXECUTABLE=/usr/bin/chromium
 
+
+if [ -f "$HOME/Sync/keys" ]; then
+    source "$HOME/Sync/keys"
+fi
+
+
 # only for wayland
 # export MOZ_ENABLE_WAYLAND=1
 # export QT_QPA_PLATFORM=wayland
