@@ -28,7 +28,8 @@
         // "sway/language",
         "battery",
         // "battery#bat2",
-        "clock",
+        "clock#time",
+        "clock#date",
         "tray",
         "custom/power"
     ],
@@ -109,10 +110,13 @@
         //   "TelegramDesktop": "$HOME/.local/share/icons/hicolor/16x16/apps/telegram.png"
         // }
     },
-    "clock": {
-        // "timezone": "America/New_York",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-        "format-alt": "{:%Y-%m-%d}"
+    "clock#time": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%H:%M:%S}"
+    },
+    "clock#date": {
+        "format": "{:%Y-%m-%d}",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
     },
     "cpu": {
         "format": "{usage}% ",
