@@ -27,7 +27,7 @@ set $lock exec ~/scripts/lockscreen.sh
 #
 # Example configuration:
 set $laptop eDP-1
-set $usbc eDP-2
+set $usbc DP-2
 set $hdmi HDMI-A-1
 
 output $laptop resolution 1920x1200 position 0,0
@@ -58,6 +58,12 @@ input type:touchpad {
     scroll_method two_finger
     middle_emulation enabled
 }
+
+input "1133:50504:Logitech_USB_Receiver_Mouse" {
+    accel_profile "adaptive" # disable mouse acceleration (enabled by default; to set it manually, use "adaptive" instead of "flat")
+    pointer_accel 0.5 # set mouse sensitivity (between -1 and 1)
+}
+
 input type:tablet_pad {
     tool_mode * absolute
     map_to_output $laptop
@@ -123,7 +129,7 @@ input "4176:1031:Yubico_YubiKey_OTP+FIDO+CCID" {
         bindsym s restart
         bindsym b exec killall -SIGUSR2 waybar
         bindsym e swaymsg exit
-        bindsym v exec $term ~/scripts/deepl-vpn DEEPL ; mode "default"
+        bindsym v exec $term ~/scripts/deepl-vpn deepl-vpn ; mode "default"
 
         bindsym Return mode "default"
         bindsym Escape mode "default"
@@ -335,43 +341,36 @@ bindsym $mod+r mode "resize"
 
 # per application settings
 #
+assign [app_id="emacs"] 2
+
+for_window [app_id="firefox"] inhibit_idle fullscreen
+for_window [app_id="zoom"] inhibit_idle
 
 for_window [app_id="org.keepassxc.KeePassXC"] {
     floating enable
     move scratchpad
     [app_id="org.keepassxc.KeePassXC"] scratchpad show
 }
-# for_window [class="TelegramDesktop"]  use class for xwayland
-for_window [app_id="telegramdesktop"] {
-    floating enable
-    fullscreen enable
-    # move scratchpad
-    # resize set 1000 800
-    # [app_id="telegramdesktop"] scratchpad show
-}
-for_window [instance="^Media viewer$" class="TelegramDesktop"] {
-    floating disable
-    fullscreen enable
-}
+
 for_window [instance="^Godot_Engine$" class="Godot"] floating enable
+
 for_window [title="^pdfpc - present" ] {
     border none
     floating enable
 }
 
-for_window [instance="element"] {
+for_window [app_id="Element"] {
     floating enable
-    resize set width 1200 height 800
+    resize set width 1400 height 1000
     move scratchpad
-    [instance="element"] scratchpad show
+    [app_id="Element"] scratchpad show
 }
 
 for_window [app_id="blueman-manager"] floating enable
 for_window [app_id="pavucontrol"] floating enable
+for_window [class="Pinentry-gtk"] floating enable
 
-assign [class="Emacs"] 2
 
-for_window [app_id="firefox"] inhibit_idle fullscreen
 
 
 # Start-up application:
@@ -393,4 +392,4 @@ for_window [app_id="firefox"] inhibit_idle fullscreen
 
 include /etc/sway/config.d/*
 # exec systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP SWAYSOCK I3SOCK XCURSOR_SIZE XCURSOR_THEME
-exec "systemctl --user import-environment; systemctl --user start sway-session.target"
+exec "systemctl --user import-environment ; systemctl --user start sway-session.target ; systemctl --user restart emacs"
