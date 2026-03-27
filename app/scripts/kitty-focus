@@ -1,0 +1,35 @@
+#!/bin/sh
+# Navigate kitty panes/tabs. Exits 0 if handled, 1 to signal fallback.
+# Usage: kitty-focus <direction> <kitty-socket>
+
+DIR=$1
+KITTY_SOCK=$2
+
+# Map sway directions to kitty neighbor directions
+case "$DIR" in
+    up)    KITTY_DIR="top" ;;
+    down)  KITTY_DIR="bottom" ;;
+    *)     KITTY_DIR="$DIR" ;;
+esac
+
+# 1. Try pane neighbor
+if kitten @ --to "$KITTY_SOCK" focus-window --match "neighbor:$KITTY_DIR" 2>/dev/null; then
+    exit 0
+fi
+
+# 2. For left/right, try tab switch (no wrap — fall through at edges)
+if [ "$DIR" = "left" ] || [ "$DIR" = "right" ]; then
+    TAB_STATE=$(kitten @ --to "$KITTY_SOCK" ls 2>/dev/null | jq -r '.[].tabs | (length as $n | to_entries[] | select(.value.is_focused) | "\(.key) \($n)")')
+    TAB_IDX=${TAB_STATE%% *}
+    TAB_COUNT=${TAB_STATE##* }
+    if [ "$DIR" = "left" ] && [ "$TAB_IDX" -gt 0 ]; then
+        kitten @ --to "$KITTY_SOCK" action previous_tab
+        exit 0
+    elif [ "$DIR" = "right" ] && [ "$TAB_IDX" -lt $((TAB_COUNT - 1)) ]; then
+        kitten @ --to "$KITTY_SOCK" action next_tab
+        exit 0
+    fi
+fi
+
+# No kitty navigation possible
+exit 1

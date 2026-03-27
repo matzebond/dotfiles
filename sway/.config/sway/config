@@ -137,10 +137,10 @@ input "4176:1031:Yubico_YubiKey_OTP+FIDO+CCID" {
 # Moving around:
 #
     # Move your focus around
-    bindsym $mod+$up exec ~/.local/bin/sway-call focus up "C-w $up"
-    bindsym $mod+$down exec ~/.local/bin/sway-call focus down "C-w $down"
-    bindsym $mod+$left exec ~/.local/bin/sway-call focus left "C-w $left"
-    bindsym $mod+$right exec ~/.local/bin/sway-call focus right "C-w $right"
+    bindsym $mod+$up exec ~/scripts/sway-call focus up "C-w $up"
+    bindsym $mod+$down exec ~/scripts/sway-call focus down "C-w $down"
+    bindsym $mod+$left exec ~/scripts/sway-call focus left "C-w $left"
+    bindsym $mod+$right exec ~/scripts/sway-call focus right "C-w $right"
 
     # or use $mod+[up|down|left|right]
     bindsym $mod+Left focus left

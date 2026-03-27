@@ -1,0 +1,17 @@
+#!/bin/sh
+
+I3_COMMAND=$1
+I3_ARG=$2
+INPUT_KEYSYM=$3
+
+FOCUSED=$(swaymsg -t get_tree | jq -r '.. | (.nodes? // empty)[] | select(.focused==true) | "\(.app_id) \(.pid)"')
+FOCUS_WINDOW=${FOCUSED%% *}
+FOCUS_PID=${FOCUSED##* }
+
+if [[ $FOCUS_WINDOW == "emacs" ]]; then
+    emacsclient -e "(i3-integrated-key \"$INPUT_KEYSYM\" \"$I3_COMMAND\" \"$I3_ARG\")"
+elif [[ $FOCUS_WINDOW == "kitty" ]] && [ -x ~/scripts/kitty-focus ]; then
+    ~/scripts/kitty-focus "$I3_ARG" "unix:/tmp/kitty-$FOCUS_PID" || swaymsg "$I3_COMMAND $I3_ARG"
+else
+    swaymsg "$I3_COMMAND $I3_ARG"
+fi
