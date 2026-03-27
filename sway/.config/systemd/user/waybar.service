@@ -6,6 +6,8 @@ PartOf=graphical-session.target
 [Service]
 Type=simple
 ExecStart=/usr/bin/waybar
+Restart=on-failure
+RestartSec=2
 
 [Install]
 WantedBy=sway-session.target
