@@ -6,8 +6,10 @@ PartOf=graphical-session.target
 [Service]
 Type=simple
 ExecStart=/usr/bin/swayidle -w \
-	      timeout 300 'swaymsg "output * dpms off"' \
-              resume 'swaymsg "output * dpms on"' \
+	          timeout 500 'notify-send -t 50000 -u low "inactivity"' \
+                  resume 'notify-send -t 5000 "welcome back"' \
+	          timeout 600 'swaymsg "output * dpms off"' \
+                  resume 'swaymsg "output * dpms on"' \
               before-sleep ~/scripts/lockscreen.sh
 
 [Install]

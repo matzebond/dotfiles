@@ -117,7 +117,8 @@ input "4176:1031:Yubico_YubiKey_OTP+FIDO+CCID" {
 
     # scripts
     bindsym $mod+p exec ~/scripts/screenshot_wayland.sh
-    bindsym $mod+c exec ~/scripts/screenshot_wayland.sh "window"
+    bindsym $mod+c exec ~/scripts/screenshot_wayland.sh "current" "cursor"
+    # bindsym $mod+Shift+c exec ~/scripts/screenshot_wayland.sh "window"
     bindcode $mod+Shift+48 exec ~/scripts/rofi_xkb.sh
     bindsym $mod+Shift+d exec ~/scripts/monitor_layout_wayland.sh
     bindsym $mod+b exec ~/scripts/rofi-bluetooth.sh
@@ -129,7 +130,7 @@ input "4176:1031:Yubico_YubiKey_OTP+FIDO+CCID" {
         bindsym s restart
         bindsym b exec killall -SIGUSR2 waybar
         bindsym e swaymsg exit
-        bindsym v exec $term ~/scripts/deepl-vpn deepl-vpn ; mode "default"
+        bindsym v exec $term --class deepl-vpn ~/scripts/deepl-vpn deepl-vpn ; mode "default"
 
         bindsym Return mode "default"
         bindsym Escape mode "default"
@@ -342,14 +343,19 @@ bindsym $mod+r mode "resize"
 # per application settings
 #
 assign [app_id="emacs"] 2
+assign [class="zoom"] 5
 
 for_window [app_id="firefox"] inhibit_idle fullscreen
-for_window [app_id="zoom"] inhibit_idle
+for_window [app_id="zoom"] inhibit_idle focus
 
 for_window [app_id="org.keepassxc.KeePassXC"] {
     floating enable
     move scratchpad
     [app_id="org.keepassxc.KeePassXC"] scratchpad show
+}
+
+for_window [class="zoom" title="zoom"] {
+    no_focus
 }
 
 for_window [instance="^Godot_Engine$" class="Godot"] floating enable
@@ -366,6 +372,12 @@ for_window [app_id="Element"] {
     [app_id="Element"] scratchpad show
 }
 
+for_window [app_id="deepl-vpn"] {
+    floating enable
+    resize set width 800 height 500
+    move scratchpad
+    [app_id="deepl-vpn"] scratchpad show
+}
 for_window [app_id="blueman-manager"] floating enable
 for_window [app_id="pavucontrol"] floating enable
 for_window [class="Pinentry-gtk"] floating enable

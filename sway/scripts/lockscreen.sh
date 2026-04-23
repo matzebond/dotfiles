@@ -1,7 +1,13 @@
 #!/bin/sh
 
-grim /tmp/screenshot.png
-# convert /tmp/screenshot.png -blur 0x5 /tmp/screenshot.png
-# convert -scale 10% -blur 0x1 -resize 1000% /tmp/screenshot.png /tmp/screenshot.png
-convert in.png -scale 2.5% -resize 4000% /tmp/screenshot.png /tmp/screenshot.png
-swaylock -efFk -i /tmp/screenshot.png
+args=""
+for out in $(swaymsg -t get_outputs | jq -r '.[] | select(.active) | .name'); do
+    img=/tmp/lock-$out.png
+    grim -o "$out" -t ppm - | ffmpeg -y -loglevel error -f image2pipe -i - \
+        -vf "scale=iw*0.10:ih*0.10,scale=iw*10:ih*10:flags=neighbor" \
+        "$img" &
+    args="$args -i $out:$img"
+done
+wait
+
+swaylock -efFkl $args

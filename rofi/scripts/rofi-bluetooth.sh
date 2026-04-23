@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
 if [ -z "$ROFI_RETV" ]; then
-   rofi -show "bt" -modes "bt:$(readlink -f "$0")" -sort -sorting-method fzf
-   exit $?
+    systemctl start bluetooth.service
+    rofi -show "bt" -modes "bt:$(readlink -f "$0")" -sort -sorting-method fzf
+    exit $?
 fi
 
 echo -en "\0prompt\x1fBluetooth\n"

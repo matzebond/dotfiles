@@ -136,7 +136,8 @@
     "backlight": {
         // "device": "acpi_video1",
         "format": "{percent}% {icon}",
-        "format-icons": ["", "", "", "", "", "", "", "", ""]
+        // "format-icons": ["", "", "", "", "", "", "", "", ""] // what font is this?
+        "format-icons": ["", ""]
     },
     "battery": {
         "states": {
