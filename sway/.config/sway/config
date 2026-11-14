@@ -74,6 +74,11 @@ input "4176:1031:Yubico_YubiKey_OTP+FIDO+CCID" {
     xkb_layout "us"
 }
 
+input "9011:26214:ydotoold_virtual_device" {
+    xkb_variant "basic"
+    xkb_layout "us"
+}
+
 #
 # You can get the names of your inputs by running: swaymsg -t get_inputs
 # Read `man 5 sway-input` for more information about this section.
