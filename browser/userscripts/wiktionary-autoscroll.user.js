@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Wiktionary: jump to English/Ukrainian/German + expand UK declension
 // @namespace    local.wiktionary.autoscroll
-// @version      1.2
+// @version      1.4
 // @downloadURL  https://raw.githubusercontent.com/matzebond/dotfiles/master/browser/userscripts/wiktionary-autoscroll.user.js
 // @updateURL    https://raw.githubusercontent.com/matzebond/dotfiles/master/browser/userscripts/wiktionary-autoscroll.user.js
 // @description  On en.wiktionary.org entries, scroll straight to the English, Ukrainian, or German section (in that priority), auto-expand the Ukrainian conjugation table and the English translation box with the most entries that has a Ukrainian or German translation.
@@ -38,10 +38,14 @@
         let allExpanded = true;
 
         for (const node of sectionNodes("Ukrainian")) {
-            // Only Ukrainian conjugation tables, never etymology trees.
-            for (const table of node.querySelectorAll(
-                "table.inflection-uk.inflection-verb"
-            )) {
+            // Verb conjugation boxes and noun/adjective declension wrappers,
+            // never etymology trees.
+            const selector =
+                "table.inflection-uk.inflection-verb, .inflection-table-wrapper";
+            const tables = node.matches(selector)
+                ? [node]
+                : node.querySelectorAll(selector);
+            for (const table of tables) {
                 const frame = table.closest(
                     ".inflection-table-wrapper, .NavFrame"
                 );
@@ -53,9 +57,10 @@
                     continue;
                 }
 
+                const content = frame.querySelector(".NavContent");
                 const collapsed =
                     frame.classList.contains("inflection-table-collapsed") ||
-                    /\bshow\b/i.test(toggle.textContent);
+                    (content && getComputedStyle(content).display === "none");
 
                 if (collapsed) {
                     toggle.click();
