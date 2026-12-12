@@ -1,7 +1,9 @@
 // ==UserScript==
 // @name         Wiktionary: jump to English/Ukrainian/German + expand UK declension
 // @namespace    local.wiktionary.autoscroll
-// @version      1.1
+// @version      1.2
+// @downloadURL  https://raw.githubusercontent.com/matzebond/dotfiles/master/browser/userscripts/wiktionary-autoscroll.user.js
+// @updateURL    https://raw.githubusercontent.com/matzebond/dotfiles/master/browser/userscripts/wiktionary-autoscroll.user.js
 // @description  On en.wiktionary.org entries, scroll straight to the English, Ukrainian, or German section (in that priority), auto-expand the Ukrainian conjugation table and the English translation box with the most entries that has a Ukrainian or German translation.
 // @match        https://en.wiktionary.org/wiki/*
 // @run-at       document-idle
